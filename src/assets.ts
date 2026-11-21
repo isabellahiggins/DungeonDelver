@@ -60,6 +60,10 @@ export const ENEMY_HURT_FILE = "assets/sfx/enemyHurt.wav";
 export const POWERUP_SFX = "pickup_sfx";
 export const POWERUP_SFX_FILE = "assets/sfx/pickUp.wav";
 
+//Power up Life Up SFX
+export const LIFEUP_SFX = "lifeip_sfx";
+export const LIFEUP_SFX_FILE = "assets/sfx/extralife.flac";
+
 //power ups
 export const POWERUPSSPRITES_KEY = "powerUps";
 export const POWERUPSSPRITES_FILE = "assets/powerUps/powerUps.png";

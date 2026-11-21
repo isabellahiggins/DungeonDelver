@@ -9,7 +9,9 @@ import{ MAP_KEY, MAP_FILE, GROUND_TILESET_NAME,
      POWERUPSSPRITES_FILE,
      POWERUPSSPRITES_KEY,
 	 BARRIER_SPRITE_FILE,
-	 BARRIER_SPRITE_KEY, ENEMY_HURT_FILE, ENEMY_HURT_KEY, POWERUP_SFX, POWERUP_SFX_FILE} from "../assets.ts";
+	 BARRIER_SPRITE_KEY, ENEMY_HURT_FILE, ENEMY_HURT_KEY, POWERUP_SFX, POWERUP_SFX_FILE,
+	 LIFEUP_SFX,
+	 LIFEUP_SFX_FILE} from "../assets.ts";
 import PowerUp from "../entities/PowerUp.ts";
 import  type {PowerUpType} from "../PowerUpType.ts";
 import {EnemySpawner} from "../EnemySpawner.ts";
@@ -77,6 +79,7 @@ export default class LevelScene extends Phaser.Scene {
 		this.load.audio(MUSIC_KEY, MUSIC_FILE);
 		this.load.audio(GAMEOVER_MUSIC_KEY, GAMEOVER_MUSIC_FILE);
 		this.load.audio(PLAYER_HURT_KEY, PLAYER_HURT_FILE);
+		this.load.audio(LIFEUP_SFX, LIFEUP_SFX_FILE);
           this.load.audio(PLAYER_SHOOT_KEY, PLAYER_SHOOT_FILE);
           this.load.audio(WIN_MUSIC_KEY, WIN_MUSIC_FILE);
           this.load.audio(ENEMY_HURT_KEY, ENEMY_HURT_FILE);
@@ -352,6 +355,9 @@ export default class LevelScene extends Phaser.Scene {
 
           if(this.score >= this.pointsThreshold){
                this.lives++;
+			   this.sound.play(LIFEUP_SFX, {
+					volume: 0.3
+				});
                this.pointsThreshold += 1500;
                this.updatehud();
           }
