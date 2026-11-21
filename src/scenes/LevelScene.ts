@@ -43,7 +43,7 @@ export default class LevelScene extends Phaser.Scene {
      // score system
      private score = 0;
      private pointsPerKill = 100;
-     private pointsThreshold = 1500;
+     private pointsThreshold = 5000;
 
      //powerups
      private powerUpTypes: PowerUpType[] = ["spread", "life", "rapidShot", "speed", "knockback", "aoeBomb", "addEnemies", "visionBlindness", "speedDown", "slowFirerate", "barrier"];
@@ -61,7 +61,7 @@ export default class LevelScene extends Phaser.Scene {
           this.lives = 3;
           this.score = 0;
           this.pointsPerKill = 100;
-          this.pointsThreshold = 1500;
+          this.pointsThreshold = 5000;
           this.spawnTime = 0;
           this.currentWave = 1;
           this.enemiesThisWave = 12;
@@ -358,7 +358,7 @@ export default class LevelScene extends Phaser.Scene {
 			   this.sound.play(LIFEUP_SFX, {
 					volume: 0.3
 				});
-               this.pointsThreshold += 1500;
+               this.pointsThreshold += 5000;
                this.updatehud();
           }
 
