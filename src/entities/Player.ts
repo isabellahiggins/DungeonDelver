@@ -297,5 +297,9 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
 	public removeBarrier(){
 		this.noOfBarriers--;
 	}
+
+	public getBarriers(): integer{
+		return this.noOfBarriers;
+	}
 }
 

@@ -271,6 +271,7 @@ export default class LevelScene extends Phaser.Scene {
                          this.player.activateSpeedDown();
                     }else if(powerUpType === "barrier"){
                          this.player.addBarriers(4);
+						 this.updatehud();
                     }
 
                     pickup.destroy();
@@ -439,6 +440,7 @@ export default class LevelScene extends Phaser.Scene {
 					this.add.existing(barrier);
 					this.physics.add.existing(barrier);
 					this.player.removeBarrier();
+					this.updatehud();
 					this.sound.play(BARRIER_SOUND_KEY, {
 						volume: 1.5
 					});
