@@ -14,7 +14,9 @@ import{ MAP_KEY, MAP_FILE, GROUND_TILESET_NAME,
 	 LIFEUP_SFX_FILE,
 	 BARRIER_SOUND_FILE,
 	 BARRIER_SOUND_KEY, HEALTH_FILL_KEY, HEALTH_FILL_FILE, HEALTH_PANEL_FILE, HEALTH_PANEL_KEY, HEART_FULL_FILE, HEART_FULL_KEY,
-     SCORE_PANEL_FILE, SCORE_PANEL_KEY, WAVE_PANEL_FILE, WAVE_PANEL_KEY, EMPTY_HEART_FILE, EMPTY_HEART_KEY } from "../assets.ts";
+     SCORE_PANEL_FILE, SCORE_PANEL_KEY, WAVE_PANEL_FILE, WAVE_PANEL_KEY, EMPTY_HEART_FILE, EMPTY_HEART_KEY,
+	 BOOM_SOUND_KEY,
+	 BOOM_SOUND_FILE} from "../assets.ts";
 import PowerUp from "../entities/PowerUp.ts";
 import  type {PowerUpType} from "../PowerUpType.ts";
 import {EnemySpawner} from "../EnemySpawner.ts";
@@ -105,6 +107,7 @@ export default class LevelScene extends Phaser.Scene {
 		this.load.image(BARRIER_SPRITE_KEY, BARRIER_SPRITE_FILE);
 		this.load.image(VISION_BLINDNESS_KEY, VISION_BLINDNESS_FILE);
 		this.load.audio(BARRIER_SOUND_KEY, BARRIER_SOUND_FILE);
+		this.load.audio(BOOM_SOUND_KEY, BOOM_SOUND_FILE);
      }
 
      private createMap(): void{
@@ -415,6 +418,9 @@ export default class LevelScene extends Phaser.Scene {
                     enemy.destroy();
                     this.score += this.pointsPerKill;
                }
+			   this.sound.play(BOOM_SOUND_KEY, {
+					volume: 0.13
+				});
           }
 
           this.updatehud();
