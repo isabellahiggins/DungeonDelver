@@ -32,6 +32,9 @@ export default class LevelScene extends Phaser.Scene {
 
      // waves
 	private timeBetweenWaves: integer = 3000; // In Milliseconds
+     private waveTimer?: Phaser.Time.TimerEvent;
+     private forceNextWaveTime = 20000; // Start the next wave after 20 seconds.
+     private nextWaveScheduled = false;
      private currentWave = 1;
      private totalWaves = 3;
      private enemiesThisWave = 12;
@@ -66,6 +69,7 @@ export default class LevelScene extends Phaser.Scene {
           this.currentWave = 1;
           this.enemiesThisWave = 12;
           this.waveInProgress = false;
+          this.nextWaveScheduled = false;
      }
 
      preload(): void{
@@ -121,6 +125,7 @@ export default class LevelScene extends Phaser.Scene {
           const centreX = this.sys.game.canvas.width / 2;
           const centreY = this.sys.game.canvas.height / 2;
           this.player = new Player(this, centreX, centreY);
+          this.player.setScale(4);
       }
 
       private updatehud(): void{
@@ -296,9 +301,61 @@ export default class LevelScene extends Phaser.Scene {
           this.scene.pause();
      }
 
+     private beginNextWave(): void {
+          // prevent both the enemy cleared condition and timeout condition from triggering twice.
+          if (!this.waveInProgress || this.nextWaveScheduled) {
+               return;
+          }
+
+          // the final wave can only win after all enemies are cleared.
+          if (this.currentWave >= this.totalWaves) {
+               if (this.enemySpawner.enemiesLeft() === 0) {
+                    this.waveInProgress = false;
+                    this.waveTimer?.remove(false);
+                    this.scene.start("WinScene");
+               }
+               return;
+          }
+
+          this.nextWaveScheduled = true;
+          this.waveInProgress = false;
+
+          // cancel the timeout for this wave because the next wave has started.
+          this.waveTimer?.remove(false);
+
+          this.currentWave++;
+          this.enemiesThisWave += 3;
+          this.pointsPerKill = 100;
+          this.updatehud();
+
+          console.log(`[WAVE DEBUG] Starting wave ${this.currentWave} in ${this.timeBetweenWaves} ms.`);
+
+          // remaining enemies stay alive this only starts the next wave spawn.
+          this.waveTimer = this.time.delayedCall(this.timeBetweenWaves, () => {
+               this.startWave();
+               this.updatehud();
+          });
+     }
+
      private startWave(): void{
           this.waveInProgress = true;
-          this.enemySpawner.startWave(this.enemiesThisWave); // starts 12 enemies with increments of 3
+          this.nextWaveScheduled = false;
+
+          // cancel possible old timeout before starting the next wave.
+          this.waveTimer?.remove(false);
+
+
+          this.enemySpawner.startWave(this.enemiesThisWave);
+
+          // only first waves need to expire, the final wave waits for all enemies to be cleared before winning.
+          if (this.currentWave < this.totalWaves) {
+               this.waveTimer = this.time.delayedCall(this.forceNextWaveTime, () => {
+                    if (this.waveInProgress) {
+                         console.log(`[WAVE DEBUG] ${this.forceNextWaveTime} ms passed; forcing the next wave.`);
+                         this.beginNextWave();
+                    }
+               });
+          }
           console.log(`[WAVE DEBUG] Started wave ${this.currentWave}/${this.totalWaves} with ${this.enemiesThisWave} enemies.`);
      }
 
@@ -362,27 +419,8 @@ export default class LevelScene extends Phaser.Scene {
                this.updatehud();
           }
 
-          // wave is in progress and all enemies have been killed, start the next wave after a delay
-		if(this.waveInProgress && this.enemySpawner.enemiesLeft() === 0){
-			
-               // win condition
-               if (this.currentWave >= this.totalWaves) {
-                    console.log(`[WAVE DEBUG] Completed wave ${this.currentWave}/${this.totalWaves}. Starting WinScene.`);
-                    this.scene.start("WinScene");
-                    return;
-               }
-
-               console.log(`[WAVE DEBUG] Completed wave ${this.currentWave}/${this.totalWaves}. Next wave starts in ${this.timeBetweenWaves} ms.`);
-			this.currentWave++;
-               this.enemiesThisWave += 3; // increase the number of enemies for the next wave
-               this.pointsPerKill = 100; // reset points per kill for next wave
-
-               this.waveInProgress = false;
-			
-			this.time.delayedCall(this.timeBetweenWaves, () => { // buffer between waves
-                    this.startWave();
-					this.updatehud();
-               });
-		}
+          if (this.waveInProgress && this.enemySpawner.enemiesLeft() === 0) {
+               this.beginNextWave();
+          }
 	}
 }
