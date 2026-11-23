@@ -86,3 +86,16 @@ export const BARRIER_FILE = "assets/powerUps/barrier.png";
 export const BARRIER_SPRITE_KEY = "barrierSprite";
 export const BARRIER_SPRITE_FILE = "assets/powerUps/DebugBarrier.png";
 
+// UI Images
+export const HEART_FULL_KEY = "fullHeart";
+export const HEART_FULL_FILE = "assets/UI/fullHeart.png";
+export const HEALTH_FILL_KEY = "healthFill";
+export const HEALTH_FILL_FILE = "assets/UI/healthFill.png";
+export const HEALTH_PANEL_KEY = "healthPanel";
+export const HEALTH_PANEL_FILE = "assets/UI/healthPanel.png";
+export const SCORE_PANEL_KEY = "scorePanel";
+export const SCORE_PANEL_FILE = "assets/UI/scorePanel.png";
+export const WAVE_PANEL_KEY = "wavePanel";
+export const WAVE_PANEL_FILE = "assets/UI/wavePanel.png";
+export const EMPTY_HEART_KEY = "emptyHeart";
+export const EMPTY_HEART_FILE = "assets/UI/emptyHeart.png"

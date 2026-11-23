@@ -11,7 +11,8 @@ import{ MAP_KEY, MAP_FILE, GROUND_TILESET_NAME,
 	 BARRIER_SPRITE_FILE,
 	 BARRIER_SPRITE_KEY, ENEMY_HURT_FILE, ENEMY_HURT_KEY, POWERUP_SFX, POWERUP_SFX_FILE,
 	 LIFEUP_SFX,
-	 LIFEUP_SFX_FILE} from "../assets.ts";
+	 LIFEUP_SFX_FILE, HEALTH_FILL_KEY, HEALTH_FILL_FILE, HEALTH_PANEL_FILE, HEALTH_PANEL_KEY, HEART_FULL_FILE, HEART_FULL_KEY,
+     SCORE_PANEL_FILE, SCORE_PANEL_KEY, WAVE_PANEL_FILE, WAVE_PANEL_KEY, EMPTY_HEART_FILE, EMPTY_HEART_KEY } from "../assets.ts";
 import PowerUp from "../entities/PowerUp.ts";
 import  type {PowerUpType} from "../PowerUpType.ts";
 import {EnemySpawner} from "../EnemySpawner.ts";
@@ -39,9 +40,14 @@ export default class LevelScene extends Phaser.Scene {
      private totalWaves = 3;
      private enemiesThisWave = 12;
      private waveInProgress = false;
-     
-     private hudText!: Phaser.GameObjects.Text;
      private lives = 3;
+     private scoreText!: Phaser.GameObjects.Text;
+     private waveText!: Phaser.GameObjects.Text;
+     private enemiesText!: Phaser.GameObjects.Text;
+     private healthFill!: Phaser.GameObjects.Image;
+     private heart1!: Phaser.GameObjects.Image;
+     private heart2!: Phaser.GameObjects.Image;
+     private heart3!: Phaser.GameObjects.Image;
 
      // score system
      private score = 0;
@@ -80,6 +86,12 @@ export default class LevelScene extends Phaser.Scene {
           this.load.spritesheet(POWERUPSSPRITES_KEY, POWERUPSSPRITES_FILE, {frameWidth: 18, frameHeight: 18});
 		this.load.image(PLAYER_KEY, PLAYER_FILE);
 		this.load.image(BULLET_KEY, BULLET_FILE);
+          this.load.image(HEALTH_FILL_KEY, HEALTH_FILL_FILE);
+          this.load.image(HEART_FULL_KEY, HEART_FULL_FILE);
+          this.load.image(HEALTH_PANEL_KEY, HEALTH_PANEL_FILE);
+          this.load.image(SCORE_PANEL_KEY, SCORE_PANEL_FILE);
+          this.load.image(WAVE_PANEL_KEY, WAVE_PANEL_FILE);
+          this.load.image(EMPTY_HEART_KEY, EMPTY_HEART_FILE);
 		this.load.audio(MUSIC_KEY, MUSIC_FILE);
 		this.load.audio(GAMEOVER_MUSIC_KEY, GAMEOVER_MUSIC_FILE);
 		this.load.audio(PLAYER_HURT_KEY, PLAYER_HURT_FILE);
@@ -129,7 +141,17 @@ export default class LevelScene extends Phaser.Scene {
       }
 
       private updatehud(): void{
-          this.hudText.setText(`Wave: ${this.currentWave} / ${this.totalWaves}  |  Enemies Left: ${this.enemySpawner.enemiesLeft()}  |  Lives: ${this.lives}   |  Score: ${this.score}`);
+          this.scoreText.setText(`${this.score}`);
+          this.waveText.setText(`${this.currentWave}/${this.totalWaves}`);
+          this.enemiesText.setText(`${this.enemySpawner.enemiesLeft()}`);
+
+          //hearts
+          this.heart1.setTexture(this.lives >= 1 ? "fullHeart" : "emptyHeart");
+          this.heart2.setTexture(this.lives >= 2 ? "fullHeart" : "emptyHeart");
+          this.heart3.setTexture(this.lives >= 3 ? "fullHeart" : "emptyHeart");
+
+          //health bar
+          this.healthFill.setCrop(0,0, this.healthFill.width * Math.min(this.lives / 3, 1), this.healthFill.height);
       }
 
       private loseLife(): void{
@@ -270,14 +292,28 @@ export default class LevelScene extends Phaser.Scene {
 		  this.createEasystar();
 		this.createSpawner();
           this.createPlayer();
-          this.hudText = this.add.text(32, 32, `Wave: ${this.currentWave} / ${this.totalWaves}  |  Enemies Left: ${this.enemySpawner.enemiesLeft()}  |  Lives: ${this.lives}   |  Score: ${this.score}`,{
-               fontFamily:"Arial",
-               fontSize: "50px",
-               color: 'white',
-               fontStyle: "bold"
-          });
-          this.hudText.setScrollFactor(0);
-          this.hudText.setDepth(1000);
+
+          this.add.image(170, 45, "healthPanel").setDisplaySize(320, 70).setScrollFactor(0).setDepth(1000);
+          this.healthFill = this.add.image(180, 45, "healthFill").setDisplaySize(250, 25).setScrollFactor(0).setDepth(1001);
+          
+          this.add.image(180, 140, "scorePanel").setDisplaySize(320, 100).setScrollFactor(0).setDepth(1000);
+          this.scoreText = this.add.text(180, 165, "0",{
+               fontSize: "28px", color: "#ffffff"
+          }).setOrigin(0.5).setScrollFactor(0).setDepth(1001);
+
+          this.add.image(530, 65, "wavePanel").setDisplaySize(320, 100).setScrollFactor(0).setDepth(1000);
+          this.waveText = this.add.text(450, 90, "", {
+               fontSize: "24px", color: "#ffffff"
+          }).setOrigin(0.5).setScrollFactor(0).setDepth(1001);
+
+          this.enemiesText = this.add.text(600, 90, "", {
+               fontSize: "24px", color: "#ffffff"
+          }).setOrigin(0.5).setScrollFactor(0).setDepth(1001);
+
+          this.heart1 = this.add.image(50, 225, "fullHeart").setScrollFactor(0).setDepth(1000).setDisplaySize(35, 35);
+          this.heart2 = this.add.image(95, 225, "fullHeart").setScrollFactor(0).setDepth(1000).setDisplaySize(35, 35);
+          this.heart3 = this.add.image(140, 225, "fullHeart").setScrollFactor(0).setDepth(1000).setDisplaySize(35, 35);
+
 
           this.deco.setCollisionByProperty({ collision: true });
           this.physics.add.collider(this.player, this.deco);
