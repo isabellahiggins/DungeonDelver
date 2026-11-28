@@ -16,7 +16,8 @@ import{ MAP_KEY, MAP_FILE, GROUND_TILESET_NAME,
 	 BARRIER_SOUND_KEY, HEALTH_FILL_KEY, HEALTH_FILL_FILE, HEALTH_PANEL_FILE, HEALTH_PANEL_KEY,
      SCORE_PANEL_FILE, SCORE_PANEL_KEY, WAVE_PANEL_FILE, WAVE_PANEL_KEY,
 	 BOOM_SOUND_KEY,
-	 BOOM_SOUND_FILE} from "../assets.ts";
+	 BOOM_SOUND_FILE,
+   NEGATIVE_POWERUP_SFX_KEY, NEGATIVE_POWERUP_SFX_FILE} from "../assets.ts";
 import PowerUp from "../entities/PowerUp.ts";
 import  type {PowerUpType} from "../PowerUpType.ts";
 import {EnemySpawner} from "../EnemySpawner.ts";
@@ -103,6 +104,7 @@ export default class LevelScene extends Phaser.Scene {
 		this.load.image(VISION_BLINDNESS_KEY, VISION_BLINDNESS_FILE);
 		this.load.audio(BARRIER_SOUND_KEY, BARRIER_SOUND_FILE);
 		this.load.audio(BOOM_SOUND_KEY, BOOM_SOUND_FILE);
+          this.load.audio(NEGATIVE_POWERUP_SFX_KEY, NEGATIVE_POWERUP_SFX_FILE);
      }
 
      private createMap(): void{
@@ -239,30 +241,118 @@ export default class LevelScene extends Phaser.Scene {
                const pickup = new PowerUp(this, enemy.x, enemy.y, powerUpType);
 
                this.physics.add.overlap(this.player, pickup, () =>{
-                    this.sound.play(POWERUP_SFX);
+                    const negativeTypes: PowerUpType[] = ["addEnemies", "visionBlindness", "speedDown", "slowFirerate"];
+                    if(!negativeTypes.includes(powerUpType)){
+                         this.sound.play(POWERUP_SFX);
+                    }
                     if(powerUpType === "life"){
                          this.lives++;
                          this.updatehud();
                     }else if (powerUpType === "spread"){
                          this.player.activateSpreadShot();
+
+                         const pickupMsg = this.add.text(
+                              this.sys.game.canvas.width / 2, 
+                              this.sys.game.canvas.height / 2,
+                              "BULLET SPREAD", 
+                              {fontSize: "65px", color: "#ffffff", stroke: '#000000', strokeThickness: 7}
+                         ).setOrigin(0.5).setScrollFactor(0).setDepth(1002);
+                         this.time.delayedCall(1500, () => pickupMsg.destroy());
+
                     }else if(powerUpType === "rapidShot"){
                          this.player.activateRapidShot();
+
+                         const pickupMsg = this.add.text(
+                              this.sys.game.canvas.width / 2, 
+                              this.sys.game.canvas.height / 2,
+                              "RAPID SHOT", 
+                              {fontSize: "65px", color: "#ffffff", stroke: '#000000', strokeThickness: 7}
+                         ).setOrigin(0.5).setScrollFactor(0).setDepth(1002);
+                         this.time.delayedCall(1500, () => pickupMsg.destroy());
+
                     }else if(powerUpType === "speed"){
                          this.player.activateSpeed();
+                         const pickupMsg = this.add.text(
+                              this.sys.game.canvas.width / 2, 
+                              this.sys.game.canvas.height / 2,
+                              "SPEED UP", 
+                              {fontSize: "65px", color: "#ffffff", stroke: '#000000', strokeThickness: 7}
+                         ).setOrigin(0.5).setScrollFactor(0).setDepth(1002);
+                         this.time.delayedCall(1500, () => pickupMsg.destroy());
+
                     } else if(powerUpType === "knockback"){
                          this.player.activateKnockback();
+                         const pickupMsg = this.add.text(
+                              this.sys.game.canvas.width / 2, 
+                              this.sys.game.canvas.height / 2,
+                              "KNOCKBACK", 
+                              {fontSize: "65px", color: "#ffffff", stroke: '#000000', strokeThickness: 7}
+                         ).setOrigin(0.5).setScrollFactor(0).setDepth(1002);
+                         this.time.delayedCall(1500, () => pickupMsg.destroy());
+
                     } else if(powerUpType === "aoeBomb"){
                          this.activateAoeBomb();
-                    } else if(powerUpType === "addEnemies"){
+                         const pickupMsg = this.add.text(
+                              this.sys.game.canvas.width / 2, 
+                              this.sys.game.canvas.height / 2,
+                              "+1 BOMB", 
+                              {fontSize: "65px", color: "#ffffff", stroke: '#000000', strokeThickness: 7}
+                         ).setOrigin(0.5).setScrollFactor(0).setDepth(1002);
+                         this.time.delayedCall(1500, () => pickupMsg.destroy());
+                    }else if(powerUpType === "slowFirerate"){
+                         this.player.activateSlowFireRate();
+                         const pickupMsg = this.add.text(
+                              this.sys.game.canvas.width / 2, 
+                              this.sys.game.canvas.height / 2,
+                              "SLOW FIRERATE", 
+                              {fontSize: "65px", color: "#ffffff", stroke: '#000000', strokeThickness: 7}
+                         ).setOrigin(0.5).setScrollFactor(0).setDepth(1002);
+                         this.time.delayedCall(1500, () => pickupMsg.destroy());
+
+                    }else if(powerUpType === "addEnemies"){
                          this.enemySpawner.addEnemies(8);
                          this.updatehud();
+                         this.sound.play(NEGATIVE_POWERUP_SFX_KEY, {volume: 0.5});
+                         const pickupMsg = this.add.text(
+                              this.sys.game.canvas.width / 2, 
+                              this.sys.game.canvas.height / 2,
+                              "MORE ENEMIES!", 
+                              {fontSize: "65px", color: "#ffffff", stroke: '#000000', strokeThickness: 7}
+                         ).setOrigin(0.5).setScrollFactor(0).setDepth(1002);
+                         this.time.delayedCall(1500, () => pickupMsg.destroy());
+
                     }else if(powerUpType === "visionBlindness"){
                          this.player.activateBlind();
+                         this.sound.play(NEGATIVE_POWERUP_SFX_KEY, {volume: 0.5});
+                         const pickupMsg = this.add.text(
+                              this.sys.game.canvas.width / 2, 
+                              this.sys.game.canvas.height / 2,
+                              "VISION BLINDED", 
+                              {fontSize: "65px", color: "#ffffff", stroke: '#000000', strokeThickness: 7}
+                         ).setOrigin(0.5).setScrollFactor(0).setDepth(1002);
+                         this.time.delayedCall(1500, () => pickupMsg.destroy());
+
                     }else if(powerUpType === "speedDown"){
                          this.player.activateSpeedDown();
+                         this.sound.play(NEGATIVE_POWERUP_SFX_KEY, {volume: 0.5});
+                         const pickupMsg = this.add.text(
+                              this.sys.game.canvas.width / 2, 
+                              this.sys.game.canvas.height / 2,
+                              "SPEED DOWN", 
+                              {fontSize: "65px", color: "#ffffff", stroke: '#000000', strokeThickness: 7}
+                         ).setOrigin(0.5).setScrollFactor(0).setDepth(1002);
+                         this.time.delayedCall(1500, () => pickupMsg.destroy());
+
                     }else if(powerUpType === "barrier"){
                          this.player.addBarriers(4);
 						 this.updatehud();
+                               const pickupMsg = this.add.text(
+                              this.sys.game.canvas.width / 2, 
+                              this.sys.game.canvas.height / 2,
+                              "+4 BARRIERS", 
+                              {fontSize: "65px", color: "#ffffff", stroke: '#000000', strokeThickness: 7}
+                         ).setOrigin(0.5).setScrollFactor(0).setDepth(1002);
+                         this.time.delayedCall(1500, () => pickupMsg.destroy());
                     }
 
                     pickup.destroy();

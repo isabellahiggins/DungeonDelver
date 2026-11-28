@@ -64,6 +64,9 @@ export const POWERUP_SFX_FILE = "assets/sfx/pickUp.wav";
 export const LIFEUP_SFX = "lifeip_sfx";
 export const LIFEUP_SFX_FILE = "assets/sfx/extralife.flac";
 
+// Negeative powerup SFX
+export const NEGATIVE_POWERUP_SFX_KEY = "negativePowerup";
+export const NEGATIVE_POWERUP_SFX_FILE = "assets/sfx/negativePowerup.mp3"
 //power ups
 export const POWERUPSSPRITES_KEY = "powerUps";
 export const POWERUPSSPRITES_FILE = "assets/powerUps/powerUps.png";
