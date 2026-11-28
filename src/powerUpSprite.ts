@@ -1,17 +1,17 @@
 import type { PowerUpType } from "./PowerUpType.ts";
 
 export const PowerUpImages: Record<PowerUpType, number> = {
-    spread: 0,
-    life: 1,
-    rapidShot: 2,
-    speed: 3,
-    ghostBullets: 4,
-    lifeDown: 5, 
-    speedDown: 6,
-    visionBlindness: 7,
-    slowFirerate: 8,
-    aoeBomb: 9,
-    knockback: 10,
-    addEnemies: 11,
+    spread: 12,
+    life: 12,
+    rapidShot: 12,
+    speed: 12,
+    ghostBullets: 12,
+    lifeDown: 12, 
+    speedDown: 12,
+    visionBlindness: 12,
+    slowFirerate: 12,
+    aoeBomb: 12,
+    knockback: 12,
+    addEnemies: 12,
 	barrier: 12
 };
