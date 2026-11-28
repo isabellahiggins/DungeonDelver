@@ -11,8 +11,12 @@ import{ MAP_KEY, MAP_FILE, GROUND_TILESET_NAME,
 	 BARRIER_SPRITE_FILE,
 	 BARRIER_SPRITE_KEY, ENEMY_HURT_FILE, ENEMY_HURT_KEY, POWERUP_SFX, POWERUP_SFX_FILE,
 	 LIFEUP_SFX,
-	 LIFEUP_SFX_FILE, HEALTH_FILL_KEY, HEALTH_FILL_FILE, HEALTH_PANEL_FILE, HEALTH_PANEL_KEY,
-     SCORE_PANEL_FILE, SCORE_PANEL_KEY, WAVE_PANEL_FILE, WAVE_PANEL_KEY} from "../assets.ts";
+	 LIFEUP_SFX_FILE,
+	 BARRIER_SOUND_FILE,
+	 BARRIER_SOUND_KEY, HEALTH_FILL_KEY, HEALTH_FILL_FILE, HEALTH_PANEL_FILE, HEALTH_PANEL_KEY,
+     SCORE_PANEL_FILE, SCORE_PANEL_KEY, WAVE_PANEL_FILE, WAVE_PANEL_KEY,
+	 BOOM_SOUND_KEY,
+	 BOOM_SOUND_FILE} from "../assets.ts";
 import PowerUp from "../entities/PowerUp.ts";
 import  type {PowerUpType} from "../PowerUpType.ts";
 import {EnemySpawner} from "../EnemySpawner.ts";
@@ -97,6 +101,8 @@ export default class LevelScene extends Phaser.Scene {
           this.load.audio(POWERUP_SFX, POWERUP_SFX_FILE);
 		this.load.image(BARRIER_SPRITE_KEY, BARRIER_SPRITE_FILE);
 		this.load.image(VISION_BLINDNESS_KEY, VISION_BLINDNESS_FILE);
+		this.load.audio(BARRIER_SOUND_KEY, BARRIER_SOUND_FILE);
+		this.load.audio(BOOM_SOUND_KEY, BOOM_SOUND_FILE);
      }
 
      private createMap(): void{
@@ -227,7 +233,7 @@ export default class LevelScene extends Phaser.Scene {
           this.pointsPerKill += 50; // increase points per kill for next enemy, to be reset when damage is taken or wave is completed
 
            //Chance to spawn powerup and drop on enemy body
-          const dropChance = Phaser.Math.RND.between(1, 100);
+          const dropChance = Phaser.Math.RND.between(1, 30);
           if (dropChance <= 15){
                const powerUpType = Phaser.Math.RND.pick(this.powerUpTypes);
                const pickup = new PowerUp(this, enemy.x, enemy.y, powerUpType);
@@ -256,6 +262,7 @@ export default class LevelScene extends Phaser.Scene {
                          this.player.activateSpeedDown();
                     }else if(powerUpType === "barrier"){
                          this.player.addBarriers(4);
+						 this.updatehud();
                     }
 
                     pickup.destroy();
@@ -401,6 +408,9 @@ export default class LevelScene extends Phaser.Scene {
                     enemy.destroy();
                     this.score += this.pointsPerKill;
                }
+			   this.sound.play(BOOM_SOUND_KEY, {
+					volume: 0.13
+				});
           }
 
           this.updatehud();
@@ -419,6 +429,10 @@ export default class LevelScene extends Phaser.Scene {
 					this.add.existing(barrier);
 					this.physics.add.existing(barrier);
 					this.player.removeBarrier();
+					this.updatehud();
+					this.sound.play(BARRIER_SOUND_KEY, {
+						volume: 1.5
+					});
 				}
 			}
 		}

@@ -33,7 +33,7 @@ export class EnemySpawner{
 		if (!this.spawner || this.spawningEnemies === false) {
 			this.spawningEnemies = true;
 			this.spawner = this.scene.time.addEvent({
-				delay: 1000,
+				delay: 500,
 				callback: this.aliveEnemy,
 				callbackScope: this,
 				loop: true
