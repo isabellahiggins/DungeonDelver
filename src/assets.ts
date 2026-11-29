@@ -95,6 +95,9 @@ export const BARRIER_SOUND_FILE = "assets/sfx/barrierPlace.mp3";
 export const BOOM_SOUND_KEY = "boomSound";
 export const BOOM_SOUND_FILE = "assets/sfx/boom.mp3";
 
+export const BOOM_SPRITE_KEY = "boomSprite";
+export const BOOM_SPTITE_FILE = "assets/powerUps/explosion.png";
+
 
 // UI Images
 export const HEART_FULL_KEY = "fullHeart";

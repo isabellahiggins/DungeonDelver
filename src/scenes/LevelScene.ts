@@ -17,7 +17,9 @@ import{ MAP_KEY, MAP_FILE, GROUND_TILESET_NAME,
      SCORE_PANEL_FILE, SCORE_PANEL_KEY, WAVE_PANEL_FILE, WAVE_PANEL_KEY,
 	 BOOM_SOUND_KEY,
 	 BOOM_SOUND_FILE,
-   NEGATIVE_POWERUP_SFX_KEY, NEGATIVE_POWERUP_SFX_FILE} from "../assets.ts";
+   NEGATIVE_POWERUP_SFX_KEY, NEGATIVE_POWERUP_SFX_FILE,
+   BOOM_SPRITE_KEY,
+   BOOM_SPTITE_FILE} from "../assets.ts";
 import PowerUp from "../entities/PowerUp.ts";
 import  type {PowerUpType} from "../PowerUpType.ts";
 import {EnemySpawner} from "../EnemySpawner.ts";
@@ -104,6 +106,7 @@ export default class LevelScene extends Phaser.Scene {
 		this.load.image(VISION_BLINDNESS_KEY, VISION_BLINDNESS_FILE);
 		this.load.audio(BARRIER_SOUND_KEY, BARRIER_SOUND_FILE);
 		this.load.audio(BOOM_SOUND_KEY, BOOM_SOUND_FILE);
+		this.load.spritesheet(BOOM_SPRITE_KEY, BOOM_SPTITE_FILE, { frameWidth: 200, frameHeight: 282 });
           this.load.audio(NEGATIVE_POWERUP_SFX_KEY, NEGATIVE_POWERUP_SFX_FILE);
      }
 
@@ -292,6 +295,13 @@ export default class LevelScene extends Phaser.Scene {
 
                     } else if(powerUpType === "aoeBomb"){
                          this.activateAoeBomb();
+						 const sprite = this.physics.add.sprite(this.player.x, this.player.y, BOOM_SPRITE_KEY);
+
+						 sprite.once('animationcomplete', () => {
+							sprite.destroy();
+						});
+
+						 sprite.play("PlayBoom")
                          const pickupMsg = this.add.text(
                               this.sys.game.canvas.width / 2, 
                               this.sys.game.canvas.height / 2,
@@ -380,6 +390,13 @@ export default class LevelScene extends Phaser.Scene {
 		  this.createEasystar();
 		this.createSpawner();
           this.createPlayer();
+
+		this.anims.create({
+			key: "PlayBoom",
+			frames: this.anims.generateFrameNumbers(BOOM_SPRITE_KEY, { start: 0, end: 16 }),
+			frameRate: 17,
+			repeat: 0
+		});
 
           this.add.image(180, 45, "healthPanel").setDisplaySize(360, 80).setScrollFactor(0).setDepth(1000);
           
