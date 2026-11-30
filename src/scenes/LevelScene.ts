@@ -45,7 +45,7 @@ export default class LevelScene extends Phaser.Scene {
      private nextWaveScheduled = false;
      private currentWave = 1;
      private totalWaves = 3;
-     private enemiesThisWave = 12;
+     private enemiesThisWave = 15;
      private waveInProgress = false;
      private lives = 3;
      private scoreText!: Phaser.GameObjects.Text;
@@ -463,7 +463,7 @@ export default class LevelScene extends Phaser.Scene {
           this.waveTimer?.remove(false);
 
           this.currentWave++;
-          this.enemiesThisWave += 3;
+          this.enemiesThisWave += 5;
           this.pointsPerKill = 100;
           this.updatehud();
 
